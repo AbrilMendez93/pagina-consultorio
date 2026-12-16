@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos para su factura | Dra. Abril Méndez Pérez</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3EFE6;--papel:#FFFFFF;--tinta:#222C2F;--tinta-suave:#4B5A5E;--acento:#15687C;--acento-suave:#DCEFEA;--linea:#E5E0D3;--sombra:rgba(34,44,47,.10);--error:#A33A2B;}
+@media (prefers-color-scheme: dark){:root{--bg:#12181A;--papel:#1B2226;--tinta:#E9EEEE;--tinta-suave:#AEBFC2;--acento:#7CD6C9;--acento-suave:#213333;--linea:#2B3438;--sombra:rgba(0,0,0,.45);--error:#F0A193;}}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px 48px;background:var(--bg);color:var(--tinta);font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.hoja{max-width:520px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);border-radius:18px;box-shadow:0 10px 30px var(--sombra);padding:28px 22px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.marca img{width:44px;height:44px;border-radius:10px}
+.marca span{font-size:14px;color:var(--tinta-suave);line-height:1.3}
+h1{font-family:'Source Serif 4',Georgia,serif;font-size:26px;line-height:1.2;margin:0 0 8px}
+p.intro{color:var(--tinta-suave);margin:0 0 22px}
+label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+.ayuda{font-weight:400;color:var(--tinta-suave);font-size:14px}
+input,select{width:100%;font:inherit;color:var(--tinta);background:var(--bg);border:1px solid var(--linea);border-radius:10px;padding:12px 12px;appearance:none}
+input:focus,select:focus{outline:2px solid var(--acento);outline-offset:1px}
+.archivo{margin-top:22px;padding:16px;border:1.5px dashed var(--linea);border-radius:12px;background:var(--acento-suave)}
+.archivo label{margin-top:0}
+.archivo input{background:var(--papel)}
+.o{text-align:center;color:var(--tinta-suave);font-size:14px;margin:22px 0 4px}
+button{margin-top:26px;width:100%;font:inherit;font-weight:700;font-size:18px;color:#fff;background:var(--acento);border:0;border-radius:12px;padding:15px;cursor:pointer}
+@media (prefers-color-scheme: dark){button{color:#0f1a1c}}
+button:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;font-size:15px;display:none}
+.msg.error{display:block;color:var(--error);border:1px solid currentColor}
+.listo{text-align:center;padding:24px 4px}
+.listo h1{margin-top:10px}
+.palomita{font-size:44px;color:var(--acento)}
+.pie{max-width:520px;margin:16px auto 0;text-align:center;font-size:13px;color:var(--tinta-suave)}
+.pie a{color:inherit}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<main class="hoja">
+  <div class="marca"><img src="/isotipo.png" alt=""><span>Dra. Abril Méndez Pérez<br>Ortopedia y Traumatología</span></div>
+
+  <section id="cargando"><p class="intro">Cargando…</p></section>
+
+  <section id="invalida" class="oculto">
+    <h1>Esta liga ya no es válida</h1>
+    <p class="intro">Escríbanos por WhatsApp y con gusto le enviamos una nueva.</p>
+  </section>
+
+  <section id="listo" class="oculto listo">
+    <div class="palomita">✓</div>
+    <h1>¡Gracias! Recibimos sus datos</h1>
+    <p class="intro">En cuanto esté lista su factura se la enviamos a su correo. Ya puede cerrar esta página.</p>
+  </section>
+
+  <form id="forma" class="oculto" novalidate>
+    <h1 id="titulo">Datos para su factura</h1>
+    <p class="intro" id="intro">Llene sus datos fiscales <b>o</b> suba una foto o PDF donde vengan, y escriba su correo para enviarle la factura.</p>
+
+    <label for="razon_social">Nombre o razón social <span class="ayuda">(como aparece ante el SAT)</span></label>
+    <input id="razon_social" name="razon_social" autocomplete="name" autocapitalize="characters">
+
+    <label for="rfc">RFC</label>
+    <input id="rfc" name="rfc" maxlength="13" autocapitalize="characters" spellcheck="false" placeholder="13 caracteres (12 si es empresa)">
+
+    <label for="regimen_fiscal">Régimen fiscal</label>
+    <select id="regimen_fiscal" name="regimen_fiscal">
+      <option value="">Elija una opción</option>
+      <option value="605">605 · Sueldos y salarios</option>
+      <option value="612">612 · Actividades empresariales y profesionales</option>
+      <option value="626">626 · Régimen Simplificado de Confianza (RESICO)</option>
+      <option value="606">606 · Arrendamiento</option>
+      <option value="616">616 · Sin obligaciones fiscales</option>
+      <option value="625">625 · Plataformas tecnológicas</option>
+      <option value="621">621 · Incorporación fiscal</option>
+      <option value="601">601 · General de ley personas morales</option>
+      <option value="603">603 · Personas morales sin fines de lucro</option>
+      <option value="608">608 · Demás ingresos</option>
+      <option value="611">611 · Dividendos</option>
+      <option value="614">614 · Intereses</option>
+      <option value="622">622 · Actividades agrícolas, ganaderas, silvícolas y pesqueras</option>
+      <option value="otro">Otro / no estoy seguro</option>
+    </select>
+
+    <label for="codigo_postal">Código postal fiscal</label>
+    <input id="codigo_postal" name="codigo_postal" inputmode="numeric" maxlength="5" placeholder="5 dígitos">
+
+    <label for="uso_cfdi">Uso de la factura</label>
+    <select id="uso_cfdi" name="uso_cfdi">
+      <option value="D01">D01 · Honorarios médicos (deducible personal)</option>
+      <option value="G03">G03 · Gastos en general</option>
+      <option value="S01">S01 · Sin efectos fiscales</option>
+      <option value="">No estoy seguro</option>
+    </select>
+
+    <div class="archivo">
+      <label for="archivo">Foto o PDF con sus datos fiscales <span class="ayuda">(opcional)</span></label>
+      <input id="archivo" name="archivo" type="file" accept="image/*,application/pdf">
+    </div>
+
+    <label for="correo">Correo para enviarle la factura</label>
+    <input id="correo" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com">
+
+    <div id="error" class="msg"></div>
+    <button id="enviar" type="submit">Enviar datos</button>
+  </form>
+</main>
+<p class="pie">Sus datos se usan sólo para emitir su factura, conforme a nuestro <a href="/privacidad">aviso de privacidad</a>.</p>
+
+<script>
+(function(){
+  var API = "https://vtqiiqgjbrazjravediu.supabase.co/functions/v1/factura-registro";
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var $ = function(id){ return document.getElementById(id); };
+  function ver(id){ ["cargando","invalida","listo","forma"].forEach(function(x){ $(x).classList.toggle("oculto", x !== id); }); }
+  function error(txt){ var e = $("error"); e.textContent = txt; e.className = "msg error"; }
+
+  if (!t) { ver("invalida"); return; }
+  fetch(API + "?t=" + encodeURIComponent(t)).then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.ok) { ver("invalida"); return; }
+    if (d.ya_enviado) { ver("listo"); return; }
+    if (d.nombre) $("titulo").textContent = "Hola, " + d.nombre;
+    var datos = d.datos || {};
+    var previos = false;
+    ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"].forEach(function(k){
+      if (datos[k]) { $(k).value = datos[k]; previos = true; }
+    });
+    if (previos) $("intro").innerHTML = "Le dejamos los datos que usó la vez pasada. Revíselos, cambie lo que haga falta y toque <b>Enviar datos</b>.";
+    ver("forma");
+  }).catch(function(){ ver("invalida"); });
+
+  $("forma").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var correo = $("correo").value.trim();
+    var hayArchivo = $("archivo").files && $("archivo").files.length > 0;
+    var completos = $("razon_social").value.trim() && $("rfc").value.trim().length >= 12 && $("regimen_fiscal").value && /^\d{5}$/.test($("codigo_postal").value.trim());
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { error("Escriba un correo válido para enviarle la factura."); return; }
+    if (!completos && !hayArchivo) { error("Llene nombre, RFC, régimen y código postal, o suba una foto o PDF con sus datos."); return; }
+    if (hayArchivo && $("archivo").files[0].size > 10 * 1024 * 1024) { error("El archivo pesa más de 10 MB. Suba una foto más ligera."); return; }
+    var fd = new FormData($("forma"));
+    fd.append("t", t);
+    $("enviar").disabled = true; $("enviar").textContent = "Enviando…"; $("error").className = "msg";
+    fetch(API, { method: "POST", body: fd }).then(function(r){ return r.json(); }).then(function(d){
+      if (d && d.ok) { ver("listo"); window.scrollTo(0,0); return; }
+      var m = { faltan_datos: "Faltan datos: llene todos los campos o suba una foto o PDF y su correo.", liga_invalida: "Esta liga ya no es válida. Pídanos una nueva por WhatsApp.", ya_facturada: "Esta factura ya se procesó.", archivo_grande: "El archivo pesa más de 10 MB.", tipo_archivo: "Suba una foto o un PDF." };
+      error((d && m[d.motivo]) || "No se pudo enviar. Intente de nuevo en un momento.");
+    }).catch(function(){ error("No se pudo enviar. Revise su conexión e intente de nuevo."); })
+      .finally(function(){ $("enviar").disabled = false; $("enviar").textContent = "Enviar datos"; });
+  });
+})();
+</script>
+</body>
+</html>
