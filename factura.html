@@ -51,6 +51,9 @@ button:disabled{opacity:.6;cursor:wait}
 .revision dd{margin:0;font-weight:600;word-break:break-word}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin-top:14px}
 .check input{appearance:auto;-webkit-appearance:checkbox;accent-color:var(--acento);width:20px;height:20px;margin-top:2px;padding:0;flex:none}
+.secundario{margin-top:12px;color:var(--acento);background:transparent;border:1.5px solid var(--acento)}
+@media (prefers-color-scheme: dark){.secundario{color:var(--acento)}}
+#confirmar .revision{margin-top:6px}
 .oculto{display:none}
 </style>
 </head>
@@ -69,6 +72,15 @@ button:disabled{opacity:.6;cursor:wait}
     <div class="palomita">✓</div>
     <h1>¡Gracias! Recibimos sus datos</h1>
     <p class="intro">En cuanto esté lista su factura se la enviamos a su correo. Ya puede cerrar esta página.</p>
+  </section>
+
+  <section id="confirmar" class="oculto">
+    <h1 id="tituloC">Revise sus datos</h1>
+    <p class="intro">Son los datos de su factura anterior. Si siguen igual, confírmelos; si algo cambió, corríjalo.</p>
+    <div class="revision"><dl id="resumenC"></dl></div>
+    <div id="errorC" class="msg"></div>
+    <button id="btnConfirmar" type="button">Confirmar mis datos</button>
+    <button id="btnCorregir" type="button" class="secundario">Corregir datos</button>
   </section>
 
   <form id="forma" class="oculto" novalidate>
@@ -150,7 +162,7 @@ button:disabled{opacity:.6;cursor:wait}
   var REG_MORAL = ["601","603","620","622","623","624","626"];
   var REG_FISICA = ["605","606","607","608","610","611","612","614","615","616","621","622","625","626"];
   var NOMBRES = { razon_social: "Nombre", rfc: "RFC", regimen_fiscal: "Régimen", codigo_postal: "C.P.", uso_cfdi: "Uso", correo: "Correo" };
-  function ver(id){ ["cargando","invalida","listo","forma"].forEach(function(x){ $(x).classList.toggle("oculto", x !== id); }); }
+  function ver(id){ ["cargando","invalida","listo","forma","confirmar"].forEach(function(x){ $(x).classList.toggle("oculto", x !== id); }); }
   function error(txt){ var e = $("error"); e.textContent = txt; e.className = "msg error"; }
   function limpiarError(){ $("error").className = "msg"; }
   function elegir(m){
@@ -171,7 +183,17 @@ button:disabled{opacity:.6;cursor:wait}
     if (d.nombre) $("titulo").textContent = "Hola, " + d.nombre;
     var datos = d.datos || {}, previos = false;
     ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"].forEach(function(k){ if (datos[k]) { $(k).value = datos[k]; if (k !== "correo" && k !== "uso_cfdi") previos = true; } });
-    if (previos) { $("intro").innerHTML = "Le dejamos los datos que usó la vez pasada. Revíselos y cambie lo que haga falta."; elegir("manual"); }
+    if (previos) {
+      elegir("manual");
+      $("intro").innerHTML = "Corrija lo que haya cambiado. Escríbalo <b>exactamente</b> como aparece en su constancia.";
+      if (d.nombre) $("tituloC").textContent = "Hola, " + d.nombre + ": revise sus datos";
+      var dl = $("resumenC"); dl.innerHTML = "";
+      ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"].forEach(function(k){
+        var v = k === "regimen_fiscal" || k === "uso_cfdi" ? ($(k).selectedOptions[0] || {}).text : $(k).value.trim();
+        var dt = document.createElement("dt"); dt.textContent = NOMBRES[k]; var dd = document.createElement("dd"); dd.textContent = v || "—"; dl.appendChild(dt); dl.appendChild(dd);
+      });
+      ver("confirmar"); return;
+    }
     ver("forma");
   }).catch(function(){ ver("invalida"); });
 
@@ -199,6 +221,22 @@ button:disabled{opacity:.6;cursor:wait}
     $("confirmo").checked = false;
     $("confirmo").parentElement.classList.toggle("oculto", modo !== "manual");
   }
+
+  $("btnCorregir").onclick = function(){ ver("forma"); window.scrollTo(0,0); };
+  $("btnConfirmar").onclick = function(){
+    var faltan = validarManual();
+    var correo = $("correo").value.trim();
+    if (faltan || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { ver("forma"); error((faltan || "Escriba un correo válido.") + " Corríjalo y envíe."); return; }
+    var fd = new FormData();
+    fd.append("t", t); fd.append("correo", correo); fd.append("uso_cfdi", $("uso_cfdi").value);
+    ["razon_social","rfc","regimen_fiscal","codigo_postal"].forEach(function(k){ fd.append(k, $(k).value.trim()); });
+    var b = $("btnConfirmar"); b.disabled = true; b.textContent = "Enviando…";
+    fetch(API, { method: "POST", body: fd }).then(function(r){ return r.json(); }).then(function(d){
+      if (d && d.ok) { ver("listo"); window.scrollTo(0,0); return; }
+      var e = $("errorC"); e.textContent = d && d.motivo === "liga_invalida" ? "Esta liga ya no es válida. Pídanos una nueva por WhatsApp." : "No se pudo enviar. Intente de nuevo en un momento."; e.className = "msg error";
+    }).catch(function(){ var e = $("errorC"); e.textContent = "No se pudo enviar. Revise su conexión."; e.className = "msg error"; })
+      .finally(function(){ b.disabled = false; b.textContent = "Confirmar mis datos"; });
+  };
 
   $("forma").addEventListener("submit", function(ev){
     ev.preventDefault(); limpiarError();
