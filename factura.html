@@ -38,6 +38,19 @@ button:disabled{opacity:.6;cursor:wait}
 .palomita{font-size:44px;color:var(--acento)}
 .pie{max-width:520px;margin:16px auto 0;text-align:center;font-size:13px;color:var(--tinta-suave)}
 .pie a{color:inherit}
+.paso{font-weight:700;font-size:15px;margin:22px 0 8px}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opcion{margin:0;font:inherit;font-weight:600;font-size:15px;line-height:1.3;color:var(--tinta);background:var(--bg);border:1.5px solid var(--linea);border-radius:12px;padding:14px 8px;cursor:pointer}
+.opcion small{font-weight:400;color:var(--tinta-suave)}
+.opcion[aria-pressed="true"]{border-color:var(--acento);background:var(--acento-suave);color:var(--tinta)}
+.nota{font-size:14px;color:var(--tinta-suave);margin:10px 0 0}
+#secSubir{margin-top:14px}
+.revision{margin-top:22px;padding:14px 16px;border:1px solid var(--linea);border-radius:12px}
+.revision dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.revision dt{color:var(--tinta-suave)}
+.revision dd{margin:0;font-weight:600;word-break:break-word}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin-top:14px}
+.check input{appearance:auto;-webkit-appearance:checkbox;accent-color:var(--acento);width:20px;height:20px;margin-top:2px;padding:0;flex:none}
 .oculto{display:none}
 </style>
 </head>
@@ -60,37 +73,54 @@ button:disabled{opacity:.6;cursor:wait}
 
   <form id="forma" class="oculto" novalidate>
     <h1 id="titulo">Datos para su factura</h1>
-    <p class="intro" id="intro">Llene sus datos fiscales <b>o</b> suba una foto o PDF donde vengan, y escriba su correo para enviarle la factura.</p>
+    <p class="intro" id="intro">Son tres pasos y menos de un minuto.</p>
 
-    <label for="razon_social">Nombre o razón social <span class="ayuda">(como aparece ante el SAT)</span></label>
-    <input id="razon_social" name="razon_social" autocomplete="name" autocapitalize="characters">
+    <label for="correo">1. Correo para enviarle la factura</label>
+    <input id="correo" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com">
 
-    <label for="rfc">RFC</label>
-    <input id="rfc" name="rfc" maxlength="13" autocapitalize="characters" spellcheck="false" placeholder="13 caracteres (12 si es empresa)">
+    <p class="paso">2. ¿Cómo prefiere darnos sus datos fiscales?</p>
+    <div class="opciones">
+      <button type="button" class="opcion" id="opSubir" aria-pressed="false">Subir mi constancia<br><small>foto o PDF</small></button>
+      <button type="button" class="opcion" id="opManual" aria-pressed="false">Llenar a mano</button>
+    </div>
 
-    <label for="regimen_fiscal">Régimen fiscal</label>
-    <select id="regimen_fiscal" name="regimen_fiscal">
-      <option value="">Elija una opción</option>
-      <option value="605">605 · Sueldos y salarios</option>
-      <option value="612">612 · Actividades empresariales y profesionales</option>
-      <option value="626">626 · Régimen Simplificado de Confianza (RESICO)</option>
-      <option value="606">606 · Arrendamiento</option>
-      <option value="616">616 · Sin obligaciones fiscales</option>
-      <option value="625">625 · Plataformas tecnológicas</option>
-      <option value="621">621 · Incorporación fiscal</option>
-      <option value="601">601 · General de ley personas morales</option>
-      <option value="603">603 · Personas morales sin fines de lucro</option>
-      <option value="608">608 · Demás ingresos</option>
-      <option value="611">611 · Dividendos</option>
-      <option value="614">614 · Intereses</option>
-      <option value="622">622 · Actividades agrícolas, ganaderas, silvícolas y pesqueras</option>
-      <option value="otro">Otro / no estoy seguro</option>
-    </select>
+    <div id="secSubir" class="archivo oculto">
+      <label for="archivo">Constancia de situación fiscal <span class="ayuda">(foto clara o PDF del SAT)</span></label>
+      <input id="archivo" name="archivo" type="file" accept="image/*,application/pdf">
+      <p class="nota">La revisamos contra sus datos antes de emitir la factura.</p>
+    </div>
 
-    <label for="codigo_postal">Código postal fiscal</label>
-    <input id="codigo_postal" name="codigo_postal" inputmode="numeric" maxlength="5" placeholder="5 dígitos">
+    <div id="secManual" class="oculto">
+      <p class="nota">Escríbalos <b>exactamente</b> como aparecen en su constancia de situación fiscal: el SAT rechaza la factura si una letra o el código postal no coinciden.</p>
+      <label for="razon_social">Nombre o razón social <span class="ayuda">(sin "S.A. de C.V." ni similares)</span></label>
+      <input id="razon_social" name="razon_social" autocomplete="name" autocapitalize="characters">
 
-    <label for="uso_cfdi">Uso de la factura</label>
+      <label for="rfc">RFC</label>
+      <input id="rfc" name="rfc" maxlength="13" autocapitalize="characters" spellcheck="false" placeholder="13 caracteres (12 si es empresa)">
+
+      <label for="regimen_fiscal">Régimen fiscal</label>
+      <select id="regimen_fiscal" name="regimen_fiscal">
+        <option value="">Elija una opción</option>
+        <option value="605">605 · Sueldos y salarios</option>
+        <option value="612">612 · Actividades empresariales y profesionales</option>
+        <option value="626">626 · Régimen Simplificado de Confianza (RESICO)</option>
+        <option value="606">606 · Arrendamiento</option>
+        <option value="616">616 · Sin obligaciones fiscales</option>
+        <option value="625">625 · Plataformas tecnológicas</option>
+        <option value="621">621 · Incorporación fiscal</option>
+        <option value="601">601 · General de ley personas morales</option>
+        <option value="603">603 · Personas morales sin fines de lucro</option>
+        <option value="608">608 · Demás ingresos</option>
+        <option value="611">611 · Dividendos</option>
+        <option value="614">614 · Intereses</option>
+        <option value="622">622 · Actividades agrícolas, ganaderas, silvícolas y pesqueras</option>
+      </select>
+
+      <label for="codigo_postal">Código postal fiscal <span class="ayuda">(el de su constancia)</span></label>
+      <input id="codigo_postal" name="codigo_postal" inputmode="numeric" maxlength="5" placeholder="5 dígitos">
+    </div>
+
+    <label for="uso_cfdi">3. Uso de la factura</label>
     <select id="uso_cfdi" name="uso_cfdi">
       <option value="D01">D01 · Honorarios médicos (deducible personal)</option>
       <option value="G03">G03 · Gastos en general</option>
@@ -98,16 +128,14 @@ button:disabled{opacity:.6;cursor:wait}
       <option value="">No estoy seguro</option>
     </select>
 
-    <div class="archivo">
-      <label for="archivo">Foto o PDF con sus datos fiscales <span class="ayuda">(opcional)</span></label>
-      <input id="archivo" name="archivo" type="file" accept="image/*,application/pdf">
+    <div id="revision" class="revision oculto">
+      <p class="paso">Revise sus datos</p>
+      <dl id="resumen"></dl>
+      <label class="check"><input type="checkbox" id="confirmo"> Confirmo que están escritos exactamente como en mi constancia.</label>
     </div>
 
-    <label for="correo">Correo para enviarle la factura</label>
-    <input id="correo" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com">
-
     <div id="error" class="msg"></div>
-    <button id="enviar" type="submit">Enviar datos</button>
+    <button id="enviar" type="submit">Continuar</button>
   </form>
 </main>
 <p class="pie">Sus datos se usan sólo para emitir su factura, conforme a nuestro <a href="/privacidad">aviso de privacidad</a>.</p>
@@ -117,38 +145,82 @@ button:disabled{opacity:.6;cursor:wait}
   var API = "https://vtqiiqgjbrazjravediu.supabase.co/functions/v1/factura-registro";
   var t = new URLSearchParams(location.search).get("t") || "";
   var $ = function(id){ return document.getElementById(id); };
+  var modo = "";            // "subir" | "manual"
+  var revisando = false;
+  var REG_MORAL = ["601","603","620","622","623","624","626"];
+  var REG_FISICA = ["605","606","607","608","610","611","612","614","615","616","621","622","625","626"];
+  var NOMBRES = { razon_social: "Nombre", rfc: "RFC", regimen_fiscal: "Régimen", codigo_postal: "C.P.", uso_cfdi: "Uso", correo: "Correo" };
   function ver(id){ ["cargando","invalida","listo","forma"].forEach(function(x){ $(x).classList.toggle("oculto", x !== id); }); }
   function error(txt){ var e = $("error"); e.textContent = txt; e.className = "msg error"; }
+  function limpiarError(){ $("error").className = "msg"; }
+  function elegir(m){
+    modo = m; revisando = false; $("revision").classList.add("oculto"); $("enviar").textContent = "Continuar"; limpiarError();
+    $("opSubir").setAttribute("aria-pressed", m === "subir"); $("opManual").setAttribute("aria-pressed", m === "manual");
+    $("secSubir").classList.toggle("oculto", m !== "subir"); $("secManual").classList.toggle("oculto", m !== "manual");
+  }
+  $("opSubir").onclick = function(){ elegir("subir"); };
+  $("opManual").onclick = function(){ elegir("manual"); };
+  ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo","archivo"].forEach(function(k){
+    $(k).addEventListener("input", function(){ if (revisando) { revisando = false; $("revision").classList.add("oculto"); $("enviar").textContent = "Continuar"; } });
+  });
 
   if (!t) { ver("invalida"); return; }
   fetch(API + "?t=" + encodeURIComponent(t)).then(function(r){ return r.json(); }).then(function(d){
     if (!d || !d.ok) { ver("invalida"); return; }
     if (d.ya_enviado) { ver("listo"); return; }
     if (d.nombre) $("titulo").textContent = "Hola, " + d.nombre;
-    var datos = d.datos || {};
-    var previos = false;
-    ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"].forEach(function(k){
-      if (datos[k]) { $(k).value = datos[k]; previos = true; }
-    });
-    if (previos) $("intro").innerHTML = "Le dejamos los datos que usó la vez pasada. Revíselos, cambie lo que haga falta y toque <b>Enviar datos</b>.";
+    var datos = d.datos || {}, previos = false;
+    ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"].forEach(function(k){ if (datos[k]) { $(k).value = datos[k]; if (k !== "correo" && k !== "uso_cfdi") previos = true; } });
+    if (previos) { $("intro").innerHTML = "Le dejamos los datos que usó la vez pasada. Revíselos y cambie lo que haga falta."; elegir("manual"); }
     ver("forma");
   }).catch(function(){ ver("invalida"); });
 
+  function validarManual(){
+    var rfc = $("rfc").value.trim().toUpperCase().replace(/[\s-]/g, ""); $("rfc").value = rfc;
+    var reg = $("regimen_fiscal").value, cp = $("codigo_postal").value.trim(), nom = $("razon_social").value.trim();
+    if (!nom) return "Escriba su nombre o razón social.";
+    var fisica = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/.test(rfc), moral = /^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/.test(rfc);
+    if (!fisica && !moral) return "El RFC no tiene el formato correcto (13 caracteres si es persona, 12 si es empresa).";
+    if (!reg) return "Elija su régimen fiscal.";
+    if (fisica && REG_FISICA.indexOf(reg) < 0) return "Ese régimen es de empresas; con un RFC de persona elija otro (por ejemplo 605 o 612).";
+    if (moral && REG_MORAL.indexOf(reg) < 0) return "Ese régimen es de personas; con un RFC de empresa elija otro (por ejemplo 601).";
+    if (!/^\d{5}$/.test(cp)) return "El código postal debe tener 5 dígitos.";
+    if (/\b(S\.?\s?A\.?|S\.?\s?DE\s?R\.?L\.?|S\.?\s?C\.?)\s*(DE\s*C\.?\s*V\.?)?\s*$/i.test(nom)) return "Quite \"S.A. de C.V.\" (o similar) del nombre: el SAT lo pide sin el régimen de capital.";
+    return "";
+  }
+  function resumen(){
+    var dl = $("resumen"); dl.innerHTML = "";
+    var campos = modo === "manual" ? ["razon_social","rfc","regimen_fiscal","codigo_postal","uso_cfdi","correo"] : ["uso_cfdi","correo"];
+    campos.forEach(function(k){
+      var v = k === "regimen_fiscal" || k === "uso_cfdi" ? ($(k).selectedOptions[0] || {}).text : $(k).value.trim();
+      var dt = document.createElement("dt"); dt.textContent = NOMBRES[k]; var dd = document.createElement("dd"); dd.textContent = v || "—"; dl.appendChild(dt); dl.appendChild(dd);
+    });
+    if (modo === "subir") { var dt = document.createElement("dt"); dt.textContent = "Archivo"; var dd = document.createElement("dd"); dd.textContent = $("archivo").files[0].name; dl.appendChild(dt); dl.appendChild(dd); }
+    $("confirmo").checked = false;
+    $("confirmo").parentElement.classList.toggle("oculto", modo !== "manual");
+  }
+
   $("forma").addEventListener("submit", function(ev){
-    ev.preventDefault();
+    ev.preventDefault(); limpiarError();
     var correo = $("correo").value.trim();
-    var hayArchivo = $("archivo").files && $("archivo").files.length > 0;
-    var completos = $("razon_social").value.trim() && $("rfc").value.trim().length >= 12 && $("regimen_fiscal").value && /^\d{5}$/.test($("codigo_postal").value.trim());
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { error("Escriba un correo válido para enviarle la factura."); return; }
-    if (!completos && !hayArchivo) { error("Llene nombre, RFC, régimen y código postal, o suba una foto o PDF con sus datos."); return; }
-    if (hayArchivo && $("archivo").files[0].size > 10 * 1024 * 1024) { error("El archivo pesa más de 10 MB. Suba una foto más ligera."); return; }
-    var fd = new FormData($("forma"));
-    fd.append("t", t);
-    $("enviar").disabled = true; $("enviar").textContent = "Enviando…"; $("error").className = "msg";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { error("Escriba un correo válido para enviarle la factura."); $("correo").focus(); return; }
+    if (!modo) { error("Elija si quiere subir su constancia o llenar sus datos a mano."); return; }
+    if (modo === "subir") {
+      var f = $("archivo").files[0];
+      if (!f) { error("Elija la foto o el PDF de su constancia."); return; }
+      if (f.size > 10 * 1024 * 1024) { error("El archivo pesa más de 10 MB. Suba una foto más ligera."); return; }
+    } else { var m = validarManual(); if (m) { error(m); return; } }
+    if (!revisando) { resumen(); revisando = true; $("revision").classList.remove("oculto"); $("enviar").textContent = "Enviar datos"; $("revision").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (modo === "manual" && !$("confirmo").checked) { error("Marque la casilla para confirmar que sus datos son correctos."); return; }
+    var fd = new FormData();
+    fd.append("t", t); fd.append("correo", correo); fd.append("uso_cfdi", $("uso_cfdi").value);
+    if (modo === "subir") fd.append("archivo", $("archivo").files[0]);
+    else ["razon_social","rfc","regimen_fiscal","codigo_postal"].forEach(function(k){ fd.append(k, $(k).value.trim()); });
+    $("enviar").disabled = true; $("enviar").textContent = "Enviando…";
     fetch(API, { method: "POST", body: fd }).then(function(r){ return r.json(); }).then(function(d){
       if (d && d.ok) { ver("listo"); window.scrollTo(0,0); return; }
-      var m = { faltan_datos: "Faltan datos: llene todos los campos o suba una foto o PDF y su correo.", liga_invalida: "Esta liga ya no es válida. Pídanos una nueva por WhatsApp.", ya_facturada: "Esta factura ya se procesó.", archivo_grande: "El archivo pesa más de 10 MB.", tipo_archivo: "Suba una foto o un PDF." };
-      error((d && m[d.motivo]) || "No se pudo enviar. Intente de nuevo en un momento.");
+      var msgs = { faltan_datos: "Faltan datos: suba su constancia o llene todos los campos.", liga_invalida: "Esta liga ya no es válida. Pídanos una nueva por WhatsApp.", ya_facturada: "Esta factura ya se procesó.", archivo_grande: "El archivo pesa más de 10 MB.", tipo_archivo: "Suba una foto o un PDF." };
+      error((d && msgs[d.motivo]) || "No se pudo enviar. Intente de nuevo en un momento.");
     }).catch(function(){ error("No se pudo enviar. Revise su conexión e intente de nuevo."); })
       .finally(function(){ $("enviar").disabled = false; $("enviar").textContent = "Enviar datos"; });
   });
